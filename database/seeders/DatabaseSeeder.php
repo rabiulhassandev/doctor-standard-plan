@@ -2,8 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\DoctorProfile;
-use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -27,8 +25,6 @@ class DatabaseSeeder extends Seeder
             'is_admin' => true,
         ]);
 
-        $configured = DoctorProfile::query()->where('is_demo', false)->exists()
-            || SiteSetting::query()->where('is_demo', false)->exists();
-        $this->call([$configured ? DemoContentSeeder::class : DemoSeeder::class, DemoMediaSeeder::class]);
+        $this->call([MiltonSeeder::class, DemoMediaSeeder::class]);
     }
 }

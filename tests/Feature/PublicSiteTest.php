@@ -20,14 +20,6 @@ test('the header links the configured public hotline and falls back to chambers 
     $this->get('/en')->assertOk()->assertSee('class="reference-hotline" href="tel:+880212345678"', false);
 });
 
-test('featured content takes priority in the limited homepage selection', function () {
-    Service::factory()->published()->count(3)->create();
-    $featured = Service::factory()->published()->create(['featured' => true, 'sort_order' => 50]);
-    $featured->translations()->where('locale', 'en')->update(['title' => 'Featured care']);
-
-    $this->get('/en')->assertOk()->assertSeeInOrder(['Featured care', 'Example Service']);
-});
-
 test('the floating actions share the current page and link to the appointment form in its language', function (string $locale) {
     $appointment = route('public.appointment', ['locale' => $locale]);
     $shareUrl = rawurlencode(route('public.services', ['locale' => $locale]));
@@ -42,19 +34,30 @@ test('the floating actions share the current page and link to the appointment fo
     $this->get($appointment)->assertOk()->assertSee('id="appointment-request"', false);
 })->with(['en', 'bn']);
 
-test('the main homepage shows the carousel and published services', function () {
+test('the main homepage shows the carousel and doctor details while services have their own page', function () {
     $service = Service::factory()->published()->create();
-    DoctorProfile::factory()->create(['id' => 1, 'is_demo' => false, 'image_path' => 'media/portrait.webp']);
+    DoctorProfile::factory()->create([
+        'id' => 1,
+        'is_demo' => false,
+        'name' => ['en' => 'Example Physician'],
+        'qualifications' => ['en' => 'MBBS, FCPS, DA'],
+        'image_path' => 'media/portrait.webp',
+    ]);
 
     $this->get('/en')
         ->assertOk()
-        ->assertSee($service->text('title', 'en'))
+        ->assertSee('aria-label="'.trans('site.ref.quick_links', [], 'en').'"', false)
+        ->assertDontSeeText(trans('site.ref.quick_links', [], 'en'))
+        ->assertSeeText('MBBS, FCPS, DA')
+        ->assertDontSeeText($service->text('title', 'en'))
         ->assertSee('reference-home"', false)
         ->assertSee('data-photo-interval="3000"', false)
         ->assertSeeInOrder(['/images/media/portrait.webp', '/images/practice-demo/clinic-reception.jpg'])
         ->assertSee('<link rel="canonical" href="'.route('public.home', ['locale' => 'en']).'">', false)
         ->assertDontSee('reference-home-intro', false)
         ->assertDontSee('name="robots" content="noindex, follow"', false);
+
+    $this->get('/en/services')->assertOk()->assertSeeText($service->text('title', 'en'));
 });
 
 test('old homepage preview links permanently redirect to the matching language', function () {

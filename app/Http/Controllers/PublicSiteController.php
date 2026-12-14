@@ -28,7 +28,6 @@ class PublicSiteController extends Controller
 
         return $this->page($request, 'home', [
             'managedSlides' => HomeSlide::query()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(),
-            'services' => Service::publishedIn($locale)->orderByDesc('featured')->ordered()->limit(3)->get(),
             'articles' => Article::publishedIn($locale)->orderByDesc('featured')->orderByDesc('published_at')->limit(3)->get(),
             'media' => MediaItem::publishedIn($locale)->where('kind', 'video')->orderByDesc('featured')->ordered()->limit(3)->get(),
             'reels' => MediaItem::publishedIn($locale)->where('kind', 'reel')->orderByDesc('featured')->ordered()->limit(5)->get(),

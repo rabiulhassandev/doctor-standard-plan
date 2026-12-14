@@ -17,7 +17,6 @@
         }
     }
     $slides = $slides->unique(fn ($slide) => $slide['src'] ?? $slide['scene'])->values();
-    $aboutPhoto = $slides->first();
     $clinicPhoto = ['src' => asset('images/practice-demo/clinic-reception.jpg'), 'alt' => __('site.ref.clinic_photo')];
     $clinicVideo = ['video' => asset('images/practice-demo/reception-video.mp4'), 'poster' => asset('images/practice-demo/reception-poster.jpg'), 'alt' => __('site.ref.clinic_video')];
     if ($hasDemoPhotos) {
@@ -45,8 +44,7 @@
 @endif
 
 <div class="reference-content">
-    <div class="reference-section-heading reference-shortcut-heading"><h2 id="home-shortcut-title">{{ __('site.ref.quick_links') }}</h2></div>
-    <nav class="reference-shortcuts" aria-labelledby="home-shortcut-title">
+    <nav class="reference-shortcuts" aria-label="{{ __('site.ref.quick_links') }}">
         <x-public.shortcut :label="__('site.ref.about')" :description="__('site.ref.about_summary')" icon="person" :href="$homeRoute('about')" />
         <x-public.shortcut :label="__('site.ref.chamber')" :description="__('site.ref.chamber_summary')" icon="hospital" tone="blue" :href="$homeRoute('chambers')" />
         <x-public.shortcut :label="__('site.ref.watch')" :description="__('site.ref.watch_summary')" icon="play" tone="cream" :href="$homeRoute('videos')" />
@@ -65,23 +63,23 @@
         <x-public.shortcut :label="__('site.ref.location')" :description="__('site.ref.location_summary')" icon="pin" tone="map" :href="$mapUrl ?: $homeRoute('chambers')" :external="(bool) $mapUrl" />
     </nav>
 
-    @if($services->isNotEmpty())
-        <section class="home-services" aria-labelledby="home-services-title">
-            <div class="public-section-header">
-                <div>
-                    <p class="public-kicker">{{ __('site.areas_of_care') }}</p>
-                    <h2 id="home-services-title">{{ __('site.services_title') }}</h2>
-                    <p>{{ __('site.services_description') }}</p>
-                </div>
-                <a class="btn btn-secondary" href="{{ $homeRoute('services') }}">{{ __('site.all_services') }}<x-public.icon name="chevron" /></a>
-            </div>
-            <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                @foreach($services as $service)
-                    <x-public.service-card :service="$service" :index="$loop->index" compact />
-                @endforeach
-            </div>
-        </section>
-    @endif
+    <section class="home-doctor grid items-center gap-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-labelledby="home-doctor-title">
+        <div class="home-doctor-details">
+            <p class="public-kicker">{{ __('site.ref.about') }}</p>
+            <h2 id="home-doctor-title">{{ $profile->text('name') ?: __('site.doctor_name') }}</h2>
+            @if($profile->text('qualifications'))
+                <p class="home-doctor-degrees">{{ $profile->text('qualifications') }}</p>
+            @endif
+            @if($profile->text('designation') || $profile->text('specialty'))
+                <p>{{ $profile->text('designation') ?: $profile->text('specialty') }}</p>
+            @endif
+            @if($profile->text('introduction'))
+                <p>{{ $profile->text('introduction') }}</p>
+            @endif
+            <a class="reference-btn reference-btn-outline" href="{{ $homeRoute('about') }}">{{ __('site.more_about') }} <span aria-hidden="true">→</span></a>
+        </div>
+        <x-public.portrait :profile="$profile" class="home-doctor-photo" />
+    </section>
 
     <section class="reference-media-section">
         <div class="reference-section-heading"><h2><x-public.icon name="play" />{{ __('site.ref.video_heading') }}</h2><a href="{{ $homeRoute('videos') }}">{{ __('site.all_videos') }} <span aria-hidden="true">→</span></a></div>
@@ -122,19 +120,6 @@
                     <p class="reference-empty">{{ __('site.no_results') }}</p>
                 @endif
             @endforelse
-        </div>
-    </section>
-
-    <section class="reference-about">
-        <div class="reference-about-picture">
-            @if(isset($aboutPhoto['scene']))<x-public.demo-photo :scene="3" :alt="__('site.ref.demo_photo')" />
-            @elseif($aboutPhoto)<img src="{{ $aboutPhoto['src'] }}" alt="{{ $aboutPhoto['alt'] }}" width="480" height="320" loading="lazy">
-            @else<div class="reference-photo-empty"><x-public.icon name="person" /></div>@endif
-        </div>
-        <div class="reference-about-copy">
-            <h2>{{ __('site.about_title') }}</h2>
-            <p>{{ $profile->text('biography') ? \Illuminate\Support\Str::limit($profile->text('biography'), 245) : __('site.about_description') }}</p>
-            <a class="reference-btn reference-btn-outline" href="{{ $homeRoute('about') }}">{{ __('site.more_about') }} <span aria-hidden="true">→</span></a>
         </div>
     </section>
 

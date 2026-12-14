@@ -500,7 +500,7 @@ html:has(.reference-shell) { background: #f5f7f9; }
 .reference-slider-viewport { position: relative; min-height: 100%; }
 .reference-slider-viewport [data-photo-slide] { position: absolute; inset: 0; }
 .reference-demo-crop { display: block; width: 100%; height: 100%; overflow: hidden; }
-.reference-slider img, .reference-about-picture img { width: 100%; height: 100%; object-fit: cover; object-position: center 42%; display: block; }
+.reference-slider img { width: 100%; height: 100%; object-fit: cover; object-position: center 42%; display: block; }
 .reference-slider img { position: absolute; inset: 0; }
 .reference-slider video { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center; }
 .reference-video-control { position: absolute; right: 10px; bottom: 10px; z-index: 2; display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #fff9; border-radius: 50%; background: #062332cf; color: #fff; }
@@ -528,7 +528,6 @@ html:has(.reference-shell) { background: #f5f7f9; }
 .reference-photo-empty > .icon { width: 72px; height: 72px; stroke-width: .85; }
 
 .reference-content { padding: clamp(24px, 4.5vw, 54px) var(--ref-gutter); }
-.reference-shortcut-heading { margin-top: 4px; }
 .reference-shortcuts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
 .reference-shortcut { --tile-icon: #def2e8; display: grid; grid-template-columns: 48px minmax(0,1fr) auto; gap: 15px; align-items: center; padding: 16px; min-height: 88px; background: #fff; border: 1px solid var(--ref-line); border-radius: 16px; line-height: 1.28; }
 a.reference-shortcut:hover { border-color: #78afb5; background: #f7fbfb; }
@@ -573,13 +572,6 @@ a.reference-shortcut:hover { border-color: #78afb5; background: #f7fbfb; }
 .reference-media-card h3 { font-size: .86rem; font-weight: 700; line-height: 1.36; margin: 5px 0 0; }
 .reference-media-card p { font-size: .78rem; color: var(--ref-muted); line-height: 1.43; margin-top: 3px; display: -webkit-box; overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 .reference-empty { grid-column: 1 / -1; padding: 14px; border-radius: 8px; background: #658c960f; color: var(--ref-muted); font-size: .86rem; }
-.reference-about { margin-top: 19px; display: grid; grid-template-columns: 34% 1fr; min-height: 166px; border-radius: 10px; background: var(--ref-panel); overflow: hidden; }
-.reference-about-picture { min-height: 100%; }
-.reference-about-picture img { height: 100%; }
-.reference-about-copy { padding: 15px 22px; }
-.reference-about-copy h2 { font-size: 1.43rem; line-height: 1.3; font-weight: 720; }
-.reference-about-copy p { font-size: .82rem; color: var(--ref-muted); margin: 6px 0 10px; line-height: 1.48; }
-.reference-about-copy .reference-btn { font-size: .75rem; min-height: 33px; }
 .reference-more { margin-top: 9px; font-size: .82rem; }
 .reference-more > summary { cursor: pointer; padding: 8px; }
 .reference-more > div { margin-top: 7px; }
@@ -623,7 +615,6 @@ a.reference-shortcut:hover { border-color: #78afb5; background: #f7fbfb; }
 .reference-shell .filter-pill .icon { width: 16px; height: 16px; }
 .reference-shell .icon-box { color: var(--ref-accent-hover); background: #e8f5f4; }
 
-.home-services { padding: clamp(17px, 4vw, 34px); margin-block: clamp(24px, 5vw, 52px); background: var(--ref-panel); border: 1px solid var(--ref-line); border-radius: 22px; }
 .public-section-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 20px; margin-bottom: 20px; }
 .public-section-header h2 { font-size: clamp(1.42rem, 3vw, 2.05rem); line-height: 1.2; }
 .public-section-header p:not(.public-kicker) { max-width: 64ch; margin-top: 6px; color: var(--ref-muted); font-size: .93rem; }
@@ -844,7 +835,7 @@ a.reference-shortcut:hover { border-color: #78afb5; background: #f7fbfb; }
     --ink: var(--ref-ink);
     --line: var(--ref-subtle-line);
     --teal: var(--ref-mint);
-    max-width: 1040px;
+    width: 100%;
     color-scheme: dark;
     background: var(--ref-panel);
 }
@@ -890,7 +881,6 @@ html:has(.reference-dark-theme) { background: #eaf0f2; }
 .reference-dark-theme .pagination :is(a, span).bg-white { color: var(--ref-ink); border-color: var(--ref-line); background: var(--ref-card); }
 
 .reference-home .reference-content { padding-block: clamp(24px, 3.2vw, 36px); }
-.reference-home .reference-shortcut-heading { margin-bottom: 12px; }
 .reference-home .reference-shortcuts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
 .reference-home .reference-shortcuts:not(.reference-contact-shortcuts) .reference-shortcut { position: relative; align-content: start; align-items: start; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; gap: 10px; min-height: 139px; padding: 13px; }
 .reference-home .reference-shortcut { border-color: var(--ref-subtle-line); background: var(--ref-card); }
@@ -904,13 +894,25 @@ html:has(.reference-dark-theme) { background: #eaf0f2; }
 .reference-home .reference-contact-shortcuts .reference-shortcut-arrow { display: none; }
 .reference-home .reference-contact-shortcuts .reference-shortcut { grid-template-columns: 34px minmax(0, 1fr); }
 
-.reference-home .home-services { background: #142337; border-color: var(--ref-subtle-line); padding: clamp(15px, 3vw, 26px); border-radius: 16px; }
+.home-doctor {
+    margin-block: clamp(24px, 4vw, 48px);
+    border: 1px solid var(--ref-subtle-line);
+    border-radius: 16px;
+    background: var(--ref-card);
+    padding: clamp(16px, 3vw, 34px);
+}
+.home-doctor-details h2 { font-size: clamp(1.5rem, 3vw, 2.5rem); line-height: 1.25; }
+.home-doctor-details p:not(.public-kicker) { margin-top: 10px; max-width: 64ch; color: var(--ref-muted); }
+.home-doctor-details p.home-doctor-degrees { color: var(--ref-mint); font-weight: 750; }
+.home-doctor-details .reference-btn { margin-top: 16px; }
+.home-doctor .home-doctor-photo { min-height: 0; border-radius: 12px; width: 100%; aspect-ratio: 4 / 3; }
+.home-doctor-photo img { object-position: center 30%; }
+.home-doctor-photo .portrait-placeholder { min-height: 100%; }
+.home-doctor-photo .portrait-mark { display: none; }
 .reference-home :is(.service-card, .article-card, .testimonial) { background: #0d1b2a; border: 1px solid var(--ref-subtle-line); border-radius: 12px; }
 .reference-home .reference-media-section { margin-block: 25px 36px; }
 .reference-home .reference-pills a { color: var(--ref-muted); background: #ffffff0a; border: 1px solid var(--ref-subtle-line); border-radius: 999px; }
 .reference-home .reference-pills a:is(:hover, [aria-current='page']) { color: #082930; background: var(--ref-mint); border-color: var(--ref-mint); }
-.reference-home .reference-about { margin-top: 26px; border: 1px solid var(--ref-subtle-line); background: var(--ref-card); border-radius: 15px; }
-.reference-home .reference-about-copy { padding: clamp(14px, 3vw, 25px); }
 .reference-home .reference-more { margin-top: 13px; border: 1px solid var(--ref-subtle-line); border-radius: 12px; }
 .reference-home .reference-more > summary { padding: 10px 14px; }
 .reference-home .reference-more > div { padding: 0 13px 13px; }
@@ -955,9 +957,6 @@ html:has(.reference-dark-theme) { background: #eaf0f2; }
     .reference-contact-shortcuts .reference-shortcut-arrow { display: none; }
     .reference-video-grid, .reference-library-shell .reference-video-grid, .reference-library-shell #special-programs .reference-video-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
     .reference-reel-grid, .reference-library-shell .reference-reel-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
-    .reference-about-copy { padding: 12px 10px; }
-    .reference-about-copy h2 { font-size: 1.04rem; }
-    .reference-about-copy p { font-size: .75rem; }
     .reference-footer { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 13px var(--ref-gutter); gap: 12px; }
     .reference-footer-social { grid-column: 1 / -1; border: 0; padding: 8px 0 0; border-top: 1px solid #b4d5db55; text-align: left; }
     .reference-footer-social > div { justify-content: start; }

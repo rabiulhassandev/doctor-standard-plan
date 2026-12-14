@@ -89,6 +89,29 @@ test('demo seeding is repeatable and preserves edited demo content', function ()
     $this->assertDatabaseCount('users', 0);
 });
 
+test('the branch seeds Dr. Milton’s practice and preserves local edits', function () {
+    $this->withoutVite();
+    Storage::fake('local');
+    $this->seed();
+
+    $profile = DoctorProfile::current();
+    expect($profile->text('name', 'en'))->toBe('Dr. Istaque Ahmed Milton');
+    Storage::disk('local')->assertExists($profile->image_path);
+    $this->get('/en')->assertOk()->assertSeeText('MBBS, FCPS, DA, ESRA-EDPM')->assertSee('tel:+8801970995150', false);
+    $this->get('/bn/chambers')->assertOk()->assertSeeText('স্কয়ার হসপিটালস লিমিটেড');
+    $this->get('/en/services')->assertOk()->assertSeeText('Back, neck and joint pain');
+    $this->get(route('images.show', ['path' => $profile->image_path]))->assertOk()->assertHeader('Content-Type', 'image/webp');
+
+    $profile->update(['biography' => ['en' => 'Edited practice biography']]);
+    $this->seed();
+
+    expect($profile->fresh()->text('biography', 'en'))->toBe('Edited practice biography');
+    $this->assertDatabaseCount('credentials', 4);
+    $this->assertDatabaseCount('chambers', 1);
+    $this->assertDatabaseCount('visiting_windows', 4);
+    $this->assertDatabaseCount('home_slides', 1);
+});
+
 test('the default seeder publishes categorized videos and reels in both languages', function () {
     $this->withoutVite();
     Storage::fake('local');
@@ -126,6 +149,6 @@ test('seeding media again preserves editorial changes without duplicating entrie
 
     expect(MediaItem::publishedIn('en')->where('kind', 'video')->count())->toBe(7);
     expect(MediaItem::publishedIn('bn')->where('kind', 'reel')->count())->toBe(6);
-    expect(MediaItem::query()->count())->toBe(14);
+    expect(MediaItem::query()->count())->toBe(13);
     expect($media->fresh()->text('title', 'en'))->toBe('Edited title');
 });
