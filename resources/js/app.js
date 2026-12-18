@@ -1,3 +1,35 @@
+const themeToggle = document.querySelector('[data-theme-toggle]');
+
+if (themeToggle) {
+    const themeKey = 'practice-public-theme';
+    const root = document.documentElement;
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+
+    const applyTheme = (theme) => {
+        const dark = theme !== 'light';
+        root.dataset.publicTheme = dark ? 'dark' : 'light';
+        themeToggle.setAttribute('aria-pressed', String(dark));
+        themeColor.content = dark ? '#0a1725' : '#ffffff';
+    };
+
+    applyTheme(root.dataset.publicTheme);
+    themeToggle.hidden = false;
+
+    themeToggle.addEventListener('click', () => {
+        const theme = root.dataset.publicTheme === 'dark' ? 'light' : 'dark';
+        applyTheme(theme);
+        try {
+            localStorage.setItem(themeKey, theme);
+        } catch {}
+    });
+
+    window.addEventListener('storage', (event) => {
+        if (event.key === themeKey || event.key === null) {
+            applyTheme(event.newValue);
+        }
+    });
+}
+
 const menuToggle = document.querySelector('[data-menu-toggle]');
 const mobileNavigation = document.getElementById('mobile-navigation');
 

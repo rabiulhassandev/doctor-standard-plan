@@ -3,6 +3,7 @@
 return [
     'ref' => [
         'menu' => 'মেনু',
+        'dark_mode' => 'ডার্ক মোড',
         'hotline' => 'চেম্বারের হটলাইন',
         'share_page' => 'এই পেজটি শেয়ার করুন',
         'share_facebook' => 'Facebook-এ শেয়ার করুন',

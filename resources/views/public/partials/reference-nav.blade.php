@@ -35,6 +35,10 @@
             </span>
         </a>
         <a class="reference-header-appointment reference-btn reference-btn-primary" href="{{ route('public.appointment', ['locale' => $locale]) }}">{{ __('site.request_appointment') }}</a>
+        <button type="button" class="reference-menu-toggle reference-theme-toggle" data-theme-toggle aria-label="{{ __('site.ref.dark_mode') }}" title="{{ __('site.ref.dark_mode') }}" aria-pressed="true" hidden>
+            <span data-theme-icon="sun"><x-public.icon name="sun" /></span>
+            <span data-theme-icon="moon"><x-public.icon name="moon" /></span>
+        </button>
         <button type="button" class="reference-menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobile-navigation" aria-label="{{ __('site.toggle_menu') }}">
             <span data-menu-open><x-public.icon name="menu" /></span>
             <span data-menu-close><x-public.icon name="close" /></span>

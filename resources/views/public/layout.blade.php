@@ -14,11 +14,19 @@
     $analyticsAllowed = in_array($currentRoute, ['public.home', 'public.about', 'public.services', 'public.chambers', 'public.health', 'public.articles', 'public.article', 'public.videos', 'public.reels', 'public.media', 'public.gallery'], true) && preg_match('/^G-[A-Z0-9]+$/', (string) $settings->analytics_id);
 @endphp
 <!DOCTYPE html>
-<html lang="{{ $locale }}">
+<html lang="{{ $locale }}" data-public-theme="dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0a1725">
+    <script>
+        try {
+            if (localStorage.getItem('practice-public-theme') === 'light') {
+                document.documentElement.dataset.publicTheme = 'light';
+                document.querySelector('meta[name="theme-color"]').content = '#ffffff';
+            }
+        } catch {}
+    </script>
     <title>{{ $seo['title'] ?? $siteName }}</title>
     <meta name="description" content="{{ $seo['description'] ?? $settings->text('seo_description') }}">
     <link rel="canonical" href="{{ $seo['canonical'] ?? url()->current() }}">
@@ -34,7 +42,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
-<body @class(['public-site reference-shell reference-dark-theme', 'reference-library-shell' => $libraryShell, 'reference-home' => $currentRoute === 'public.home']) @if($analyticsAllowed) data-analytics-id="{{ $settings->analytics_id }}" @endif>
+<body @class(['public-site reference-shell', 'reference-library-shell' => $libraryShell, 'reference-home' => $currentRoute === 'public.home']) @if($analyticsAllowed) data-analytics-id="{{ $settings->analytics_id }}" @endif>
     <a class="skip-link" href="#main-content">{{ __('site.skip_content') }}</a>
     @include('public.partials.reference-nav')
     <main id="main-content" tabindex="-1">@yield('content')</main>

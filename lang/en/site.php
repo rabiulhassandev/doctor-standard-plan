@@ -3,6 +3,7 @@
 return [
     'ref' => [
         'menu' => 'Menu',
+        'dark_mode' => 'Dark mode',
         'hotline' => 'Practice hotline',
         'share_page' => 'Share this page',
         'share_facebook' => 'Share on Facebook',

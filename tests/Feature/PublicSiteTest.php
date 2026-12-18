@@ -78,7 +78,7 @@ test('a configured default language is used for first visits', function () {
     $this->withCookie('preferred_locale', 'bn')->get('/')->assertRedirect('/bn');
 });
 test('public page renders in both languages', function (string $locale, string $page) {
-    $this->get('/'.$locale.$page)->assertOk()->assertSee('lang="'.$locale.'"', false)->assertSee('reference-dark-theme', false);
+    $this->get('/'.$locale.$page)->assertOk()->assertSee('lang="'.$locale.'"', false)->assertSee('data-public-theme="dark"', false)->assertSee('data-theme-toggle', false);
 })->with(['en', 'bn'])->with(['', '/about', '/services', '/chambers', '/health', '/articles', '/videos', '/reels', '/gallery', '/contact', '/appointment', '/privacy']);
 test('only published translations have public detail pages and sitemap entries', function () {
     $article = Article::factory()->published()->create();
