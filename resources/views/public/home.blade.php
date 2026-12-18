@@ -46,9 +46,9 @@
 <div class="reference-content">
     <nav class="reference-shortcuts" aria-label="{{ __('site.ref.quick_links') }}">
         <x-public.shortcut :label="__('site.ref.about')" :description="__('site.ref.about_summary')" icon="person" :href="$homeRoute('about')" />
+        <x-public.shortcut :label="__('site.ref.services')" :description="__('site.ref.services_summary')" icon="stethoscope" tone="cream" :href="$homeRoute('services')" />
         <x-public.shortcut :label="__('site.ref.chamber')" :description="__('site.ref.chamber_summary')" icon="hospital" tone="blue" :href="$homeRoute('chambers')" />
-        <x-public.shortcut :label="__('site.ref.watch')" :description="__('site.ref.watch_summary')" icon="play" tone="cream" :href="$homeRoute('videos')" />
-        <x-public.shortcut :label="__('site.ref.serial')" :description="__('site.ref.serial_summary')" icon="calendar" tone="rose" :href="$homeRoute('appointment')" />
+        <x-public.shortcut :label="__('site.ref.appointment_guidance')" :description="__('site.ref.serial_summary')" icon="calendar" tone="rose" :href="$homeRoute('appointment')" />
     </nav>
     <nav class="reference-shortcuts reference-contact-shortcuts" aria-label="{{ __('site.get_in_touch') }}">
         @if($settings->whatsapp || $hasDemoPhotos)
@@ -63,23 +63,7 @@
         <x-public.shortcut :label="__('site.ref.location')" :description="__('site.ref.location_summary')" icon="pin" tone="map" :href="$mapUrl ?: $homeRoute('chambers')" :external="(bool) $mapUrl" />
     </nav>
 
-    <section class="home-doctor grid items-center gap-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-labelledby="home-doctor-title">
-        <div class="home-doctor-details">
-            <p class="public-kicker">{{ __('site.ref.about') }}</p>
-            <h2 id="home-doctor-title">{{ $profile->text('name') ?: __('site.doctor_name') }}</h2>
-            @if($profile->text('qualifications'))
-                <p class="home-doctor-degrees">{{ $profile->text('qualifications') }}</p>
-            @endif
-            @if($profile->text('designation') || $profile->text('specialty'))
-                <p>{{ $profile->text('designation') ?: $profile->text('specialty') }}</p>
-            @endif
-            @if($profile->text('introduction'))
-                <p>{{ $profile->text('introduction') }}</p>
-            @endif
-            <a class="reference-btn reference-btn-outline" href="{{ $homeRoute('about') }}">{{ __('site.more_about') }} <span aria-hidden="true">→</span></a>
-        </div>
-        <x-public.portrait :profile="$profile" class="home-doctor-photo" />
-    </section>
+    @include('public.partials.doctor-visiting-card', ['profile' => $profile, 'settings' => $settings, 'chambers' => $chambers, 'locale' => $locale])
 
     <section class="reference-media-section">
         <div class="reference-section-heading"><h2><x-public.icon name="play" />{{ __('site.ref.video_heading') }}</h2><a href="{{ $homeRoute('videos') }}">{{ __('site.all_videos') }} <span aria-hidden="true">→</span></a></div>
@@ -126,7 +110,7 @@
     @if($articles->isNotEmpty() || $testimonials->isNotEmpty() || $gallery->isNotEmpty())
         <details class="reference-more">
             <summary>{{ __('site.ref.more') }}</summary>
-            <div class="grid gap-4 sm:grid-cols-3">
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach($articles as $item)<x-public.article-card :item="$item" />@endforeach
                 @foreach($testimonials as $testimonial)
                     <figure class="testimonial"><blockquote>{{ $testimonial->text('body') ?: $testimonial->text('description') }}</blockquote><figcaption>{{ $testimonial->patient_name }}</figcaption></figure>

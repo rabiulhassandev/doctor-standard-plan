@@ -8,6 +8,7 @@
         @foreach(['contact-details' => 'Contact details', 'social-links' => 'Social links', 'language-analytics' => 'Language & analytics', 'site-imagery' => 'Site imagery', 'site-copy' => 'Bilingual copy'] as $anchor => $label)
             <a class="admin-button admin-button-small" href="#{{ $anchor }}">{{ $label }}</a>
         @endforeach
+        <a class="admin-button admin-button-small" href="{{ route('admin.settings.translations.edit') }}"><x-public.icon name="globe" /> Website translations</a>
     </nav>
 
     <form method="POST" enctype="multipart/form-data" action="{{ route('admin.settings.update') }}" class="space-y-5">

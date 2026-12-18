@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\HomeSlideController;
 use App\Http\Controllers\Admin\InboxController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\SiteTranslationController;
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\NoCache;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +27,8 @@ Route::middleware(NoCache::class)->group(function (): void {
         Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
         Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+        Route::get('/settings/translations', [SiteTranslationController::class, 'edit'])->name('settings.translations.edit');
+        Route::put('/settings/translations', [SiteTranslationController::class, 'update'])->name('settings.translations.update');
         Route::resource('slides', HomeSlideController::class)
             ->parameters(['slides' => 'homeSlide'])
             ->except('show');

@@ -28,7 +28,7 @@
                 <button class="btn btn-primary" type="submit"><x-public.icon name="search" />{{ __('site.search') }}</button>
                 @if(request()->anyFilled(['q', 'category']))<a class="btn btn-secondary" href="{{ route('public.articles', ['locale' => $locale]) }}">{{ __('site.clear_filters') }}</a>@endif
             </form>
-            <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 @forelse($items as $item)
                     <x-public.article-card :item="$item" />
                 @empty

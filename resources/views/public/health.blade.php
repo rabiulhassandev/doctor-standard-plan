@@ -15,7 +15,7 @@
                 <h2>{{ __('site.articles_title') }}</h2>
                 <a class="btn btn-secondary" href="{{ route('public.articles', ['locale' => $locale]) }}">{{ __('site.all_articles') }}</a>
             </div>
-            <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 @forelse($articles as $item)<x-public.article-card :item="$item" />@empty<x-public.empty class="col-span-full" />@endforelse
             </div>
         </div>

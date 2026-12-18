@@ -7,9 +7,12 @@
             <div class="public-profile-copy">
                 <p class="eyebrow">{{ __('site.about_title') }}</p>
                 <h1>{{ $profile->text('name') ?: __('site.doctor_name') }}</h1>
-                @if($profile->text('specialty') || $profile->text('designation') || $profile->text('qualifications'))
+                @if($profile->text('qualifications'))
+                    <p class="public-profile-qualifications whitespace-pre-line">{{ $profile->text('qualifications') }}</p>
+                @endif
+                @if($profile->text('specialty') || $profile->text('designation'))
                     <ul class="public-profile-details">
-                        @foreach(['specialty', 'designation', 'qualifications'] as $attribute)
+                        @foreach(['specialty', 'designation'] as $attribute)
                             @if($profile->text($attribute))<li>{{ $profile->text($attribute) }}</li>@endif
                         @endforeach
                     </ul>

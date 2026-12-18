@@ -20,8 +20,10 @@
 
     <section class="section reference-contact-band">
         <div class="container">
-            <p class="eyebrow">{{ __('site.get_in_touch') }}</p>
-            <h2>{{ __('site.ref.visit_or_call') }}</h2>
+            <div>
+                <p class="eyebrow">{{ __('site.get_in_touch') }}</p>
+                <h2>{{ __('site.ref.visit_or_call') }}</h2>
+            </div>
             <a class="btn btn-secondary" href="{{ route('public.contact', ['locale' => $locale]) }}">{{ __('site.ref.chamber_contact') }}</a>
         </div>
     </section>

@@ -5,6 +5,7 @@ use App\Models\Chamber;
 use App\Models\DoctorProfile;
 use App\Models\Service;
 use App\Models\SiteSetting;
+use App\Models\VisitingWindow;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 
 uses(LazilyRefreshDatabase::class);
@@ -60,6 +61,55 @@ test('the main homepage shows the carousel and doctor details while services hav
     $this->get('/en/services')->assertOk()->assertSeeText($service->text('title', 'en'));
 });
 
+test('homepage shortcuts link to the doctor, services, chambers and appointment guide in order', function (string $locale) {
+    $response = $this->get('/'.$locale)->assertOk();
+    $response->assertSeeInOrder([
+        '<nav class="reference-shortcuts"',
+        'href="'.route('public.about', ['locale' => $locale]).'"',
+        '<strong>'.trans('site.ref.about', [], $locale).'</strong>',
+        'href="'.route('public.services', ['locale' => $locale]).'"',
+        '<strong>'.trans('site.ref.services', [], $locale).'</strong>',
+        'href="'.route('public.chambers', ['locale' => $locale]).'"',
+        '<strong>'.trans('site.ref.chamber', [], $locale).'</strong>',
+        'href="'.route('public.appointment', ['locale' => $locale]).'"',
+        '<strong>'.trans('site.ref.appointment_guidance', [], $locale).'</strong>',
+        '</nav>',
+    ], false);
+})->with(['en', 'bn']);
+
+test('the visiting card displays the localized professional profile and active chamber details', function (string $locale) {
+    $profile = DoctorProfile::factory()->create([
+        'id' => 1,
+        'qualifications' => ['en' => 'MBBS, FCPS', 'bn' => 'এমবিবিএস, এফসিপিএস'],
+        'registration_number' => 'A-43210',
+        'experience_since' => 2012,
+        'image_path' => 'media/doctor-card.webp',
+    ]);
+    SiteSetting::factory()->create(['id' => 1, 'email' => 'practice@example.com', 'phone' => '01600000000', 'notification_email' => 'private@example.com']);
+    Chamber::factory()->create(['is_active' => false, 'name' => ['en' => 'Inactive practice'], 'sort_order' => 0]);
+    $chamber = Chamber::factory()->create(['sort_order' => 1, 'serial_phone' => '+880 1712-345678']);
+    VisitingWindow::factory()->for($chamber)->create(['weekday' => 1, 'starts_at' => '15:00:00', 'ends_at' => '17:00:00']);
+    VisitingWindow::factory()->for($chamber)->create(['weekday' => 2, 'starts_at' => '15:00:00', 'ends_at' => '17:00:00']);
+    VisitingWindow::factory()->for($chamber)->create(['weekday' => 3, 'starts_at' => '10:00:00', 'ends_at' => '11:00:00', 'is_active' => false]);
+
+    $this->get('/'.$locale)->assertOk()
+        ->assertSee('id="home-doctor-title"', false)
+        ->assertSeeText($profile->text('qualifications', $locale))
+        ->assertSeeText($profile->text('designation', $locale))
+        ->assertSeeText($profile->text('specialty', $locale))
+        ->assertSeeText('A-43210')
+        ->assertSeeText(trans('site.ref.practicing_since', ['year' => 2012], $locale))
+        ->assertSeeText($chamber->text('address', $locale))
+        ->assertSeeText(trans('site.day_1', [], $locale).', '.trans('site.day_2', [], $locale))
+        ->assertSeeText('3:00 PM – 5:00 PM')
+        ->assertSee('href="tel:+8801712345678"', false)
+        ->assertSee('href="mailto:practice@example.com"', false)
+        ->assertSee('href="'.route('public.appointment', ['locale' => $locale, 'chamber' => $chamber->id]).'#appointment-request"', false)
+        ->assertDontSeeText('Inactive practice')
+        ->assertDontSeeText('10:00 AM – 11:00 AM')
+        ->assertDontSee('private@example.com');
+})->with(['en', 'bn']);
+
 test('old homepage preview links permanently redirect to the matching language', function () {
     $this->get('/en/home-page-v2')->assertStatus(301)->assertRedirect('/en');
     $this->get('/bn/home-page-v2')->assertStatus(301)->assertRedirect('/bn');
@@ -89,6 +139,15 @@ test('only published translations have public detail pages and sitemap entries',
     $this->get('/en/articles/'.$draft->slug)->assertNotFound();
     $this->get('/sitemap.xml')->assertOk()->assertSee('/en/articles/'.$article->slug, false)->assertDontSee('/bn/articles/'.$article->slug, false)->assertDontSee($draft->slug);
 });
+test('the home and health pages render four published article cards', function (string $page) {
+    Article::factory()->published()->count(5)->create();
+    Article::factory()->create();
+
+    $response = $this->get($page)->assertOk();
+
+    expect(substr_count($response->getContent(), 'class="article-card"'))->toBe(4);
+})->with(['/en', '/bn', '/en/health', '/bn/health']);
+
 test('article text is escaped and missing alternates are not advertised', function () {
     $article = Article::factory()->published()->create();
     $article->translations()->where('locale', 'en')->update(['body' => '<script>alert(1)</script>', 'title' => 'A safe title']);

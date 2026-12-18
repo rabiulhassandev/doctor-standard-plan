@@ -2,20 +2,30 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\SiteTranslations;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\Response;
 
 class SetPublicLocale
 {
+    public function __construct(public SiteTranslations $translations) {}
+
     public function handle(Request $request, Closure $next): Response
     {
         $locale = $request->route('locale');
         abort_unless(in_array($locale, ['en', 'bn'], true), 404);
         app()->setLocale($locale);
         URL::defaults(['locale' => $locale]);
-        $response = $next($request);
+        Lang::setLoaded([]);
+        try {
+            $this->translations->apply();
+            $response = $next($request);
+        } finally {
+            Lang::setLoaded([]);
+        }
         $response->headers->set('Content-Language', $locale);
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
