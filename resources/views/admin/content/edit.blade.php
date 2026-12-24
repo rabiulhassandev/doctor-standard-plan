@@ -28,6 +28,9 @@
 @endif
 </div>
 @if(in_array($section, ['testimonials', 'media', 'gallery']))<p class="mt-6 rounded-lg bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">Publish only material you have permission to use. Obtain and record permission for identifiable patients. Use authentic statements and remove withdrawn content promptly.</p>@endif
+@if($section === 'articles')
+    <p class="mt-4 text-sm leading-relaxed admin-muted">To show a case study on the homepage, use the article category with the slug <code>case-studies</code>. For a structured card, enter the problem, treatment and outcome on three separate lines in the description.</p>
+@endif
 @if($section === 'media')<p class="mt-4 text-sm leading-relaxed admin-muted">A translated title does not translate the spoken video. Note the spoken language and caption availability in each description.</p>@endif
 </section>
 

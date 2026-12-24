@@ -3,6 +3,10 @@
     $siteName = $settings->text('site_name') ?: __('site.site_name');
     $doctorName = $profile->text('name') ?: __('site.doctor_name');
     $currentRoute = request()->route()?->getName();
+    $isHome = $currentRoute === 'public.home';
+    $defaultTheme = $isHome ? 'light' : 'dark';
+    $hotline = $settings->phone ?: ($chambers->firstWhere('serial_phone')?->serial_phone ?: $chambers->firstWhere('phone')?->phone);
+    $dialNumber = preg_replace('/[^+0-9]/', '', (string) $hotline);
     $otherLocale = $locale === 'bn' ? 'en' : 'bn';
     $switchParameters = array_merge(request()->route()?->parameters() ?? [], ['locale' => $otherLocale]);
     $switchUrl = $seo['alternates'][$otherLocale] ?? match ($currentRoute) {
@@ -14,16 +18,17 @@
     $analyticsAllowed = in_array($currentRoute, ['public.home', 'public.about', 'public.services', 'public.chambers', 'public.health', 'public.articles', 'public.article', 'public.videos', 'public.reels', 'public.media', 'public.gallery'], true) && preg_match('/^G-[A-Z0-9]+$/', (string) $settings->analytics_id);
 @endphp
 <!DOCTYPE html>
-<html lang="{{ $locale }}" data-public-theme="dark">
+<html lang="{{ $locale }}" data-public-theme="{{ $defaultTheme }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#0a1725">
+    <meta name="theme-color" content="{{ $isHome ? '#ffffff' : '#0a1725' }}">
     <script>
         try {
-            if (localStorage.getItem('practice-public-theme') === 'light') {
-                document.documentElement.dataset.publicTheme = 'light';
-                document.querySelector('meta[name="theme-color"]').content = '#ffffff';
+            const theme = localStorage.getItem('practice-public-theme');
+            if (theme === 'light' || theme === 'dark') {
+                document.documentElement.dataset.publicTheme = theme;
+                document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#ffffff' : '#0a1725';
             }
         } catch {}
     </script>
@@ -42,12 +47,12 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
-<body @class(['public-site reference-shell', 'reference-library-shell' => $libraryShell, 'reference-home' => $currentRoute === 'public.home']) @if($analyticsAllowed) data-analytics-id="{{ $settings->analytics_id }}" @endif>
+<body @class(['public-site reference-shell', 'reference-library-shell' => $libraryShell, 'reference-home' => $isHome]) @if($analyticsAllowed) data-analytics-id="{{ $settings->analytics_id }}" @endif>
     <a class="skip-link" href="#main-content">{{ __('site.skip_content') }}</a>
     @include('public.partials.reference-nav')
     <main id="main-content" tabindex="-1">@yield('content')</main>
-    @include('public.partials.reference-footer')
-    <x-public.floating-actions :share-url="$seo['canonical'] ?? url()->current()" :locale="$locale" />
+    @include($isHome ? 'public.partials.home-footer' : 'public.partials.reference-footer')
+    <x-public.floating-actions :share-url="$seo['canonical'] ?? url()->current()" :locale="$locale" :is-home="$isHome" />
     @if($analyticsAllowed)
         <aside class="consent-banner" data-consent-banner hidden aria-label="{{ __('site.cookie_preferences') }}"><div><strong>{{ __('site.analytics_title') }}</strong><p>{{ __('site.analytics_text') }}</p></div><div class="flex gap-3"><button class="btn btn-secondary" data-consent="denied" type="button">{{ __('site.decline') }}</button><button class="btn btn-primary" data-consent="granted" type="button">{{ __('site.allow_analytics') }}</button></div></aside>
     @endif

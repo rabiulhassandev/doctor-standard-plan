@@ -1,6 +1,6 @@
-const themeToggle = document.querySelector('[data-theme-toggle]');
+const themeToggles = document.querySelectorAll('[data-theme-toggle]');
 
-if (themeToggle) {
+if (themeToggles.length) {
     const themeKey = 'practice-public-theme';
     const root = document.documentElement;
     const themeColor = document.querySelector('meta[name="theme-color"]');
@@ -8,19 +8,22 @@ if (themeToggle) {
     const applyTheme = (theme) => {
         const dark = theme !== 'light';
         root.dataset.publicTheme = dark ? 'dark' : 'light';
-        themeToggle.setAttribute('aria-pressed', String(dark));
+        themeToggles.forEach(toggle => toggle.setAttribute('aria-pressed', String(dark)));
         themeColor.content = dark ? '#0a1725' : '#ffffff';
     };
 
     applyTheme(root.dataset.publicTheme);
-    themeToggle.hidden = false;
-
-    themeToggle.addEventListener('click', () => {
+    const toggleTheme = () => {
         const theme = root.dataset.publicTheme === 'dark' ? 'light' : 'dark';
         applyTheme(theme);
         try {
             localStorage.setItem(themeKey, theme);
         } catch {}
+    };
+
+    themeToggles.forEach(toggle => {
+        toggle.hidden = false;
+        toggle.addEventListener('click', toggleTheme);
     });
 
     window.addEventListener('storage', (event) => {
@@ -253,10 +256,12 @@ if (noticeToggle && typeof noticeMarquee?.start === 'function' && typeof noticeM
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let paused = false;
 
+    const text = homeNotice.querySelector('[data-notice-text]');
     const updateNotice = () => {
-        const scrolling = !paused && !reducedMotion.matches;
+        const needsScroll = !reducedMotion.matches && (text.scrollWidth > text.clientWidth || text.clientHeight > parseFloat(getComputedStyle(text).lineHeight) + 1);
+        const scrolling = !paused && needsScroll;
         homeNotice.toggleAttribute('data-scrolling', scrolling);
-        noticeToggle.hidden = reducedMotion.matches;
+        noticeToggle.hidden = !needsScroll;
         noticeToggle.setAttribute('aria-label', paused ? noticeToggle.dataset.resumeLabel : noticeToggle.dataset.pauseLabel);
         noticeMarquee.hidden = !scrolling;
 
@@ -272,6 +277,8 @@ if (noticeToggle && typeof noticeMarquee?.start === 'function' && typeof noticeM
         updateNotice();
     });
     reducedMotion.addEventListener('change', updateNotice);
+    new ResizeObserver(updateNotice).observe(homeNotice);
+    document.fonts.ready.then(updateNotice);
     updateNotice();
 }
 

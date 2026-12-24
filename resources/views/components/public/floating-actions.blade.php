@@ -1,4 +1,4 @@
-@props(['shareUrl', 'locale'])
+@props(['shareUrl', 'locale', 'isHome' => false])
 
 @php($encodedUrl = rawurlencode($shareUrl))
 <div class="floating-actions">
@@ -25,8 +25,8 @@
         </div>
     </details>
 
-    <a class="floating-appointment" href="{{ route('public.appointment', ['locale' => $locale]) }}#appointment-request">
+    <a class="floating-appointment" href="{{ $isHome ? '#home-doctor-title' : route('public.appointment', ['locale' => $locale]).'#appointment-request' }}">
         <span class="floating-action floating-appointment-icon"><x-public.icon name="person" /></span>
-        {{ __('site.ref.serial') }}
+        {{ __($isHome ? 'site.ref.my_doctor' : 'site.ref.serial') }}
     </a>
 </div>

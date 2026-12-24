@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
 use App\Models\Chamber;
 use App\Models\Credential;
 use App\Models\DoctorProfile;
@@ -19,7 +20,7 @@ class MiltonSeeder extends Seeder
 
     private const string PORTRAIT = 'media/dr-milton.webp';
 
-    private const string SLIDE = 'media/dr-milton-home-slide.webp';
+    private const string SLIDE = 'media/dr-milton-home-banner.webp';
 
     public function run(): void
     {
@@ -40,7 +41,10 @@ class MiltonSeeder extends Seeder
                     'bn' => 'কনসালট্যান্ট ও কো-অর্ডিনেটর, পেইন মেডিসিন, স্কয়ার হসপিটালস লিমিটেড',
                 ],
                 'specialty' => ['en' => 'Pain Medicine and Anesthesiology', 'bn' => 'ব্যথা চিকিৎসা ও অ্যানেস্থেসিওলজি'],
-                'qualifications' => ['en' => 'MBBS, FCPS, DA, ESRA-EDPM', 'bn' => 'এমবিবিএস, এফসিপিএস, ডিএ, ইএসআরএ-ইডিপিএম'],
+                'qualifications' => [
+                    'en' => "MBBS, FCPS, DA, ESRA-EDPM\nEuropean Diploma in Pain Medicine (EDPM – ESRA)\nGlobal Pain Fellowship, Minnesota, USA\nDaradia Pain Fellowship, India",
+                    'bn' => "এমবিবিএস, ডিএ, এফসিপিএস, এফআইপিএম\nইউরোপিয়ান ডিপ্লোমা ইন পেইন মেডিসিন (EDPM – ESRA)\nগ্লোবাল পেইন ফেলোশিপ, মিনেসোটা, যুক্তরাষ্ট্র\nদরদিয়া পেইন ফেলোশিপ, ভারত",
+                ],
                 'introduction' => [
                     'en' => 'Consultations for acute and chronic pain, with a focus on understanding the cause and improving day-to-day function.',
                     'bn' => 'তীব্র ও দীর্ঘমেয়াদি ব্যথার কারণ বুঝতে এবং দৈনন্দিন চলাফেরা ও কাজের সক্ষমতা উন্নত করতে পরামর্শ দেন।',
@@ -53,14 +57,14 @@ class MiltonSeeder extends Seeder
             ]);
 
             if ($profile->image_path === self::PORTRAIT) {
-                $this->storePortrait(self::PORTRAIT);
+                $this->storeImage(self::PORTRAIT, 'dr-milton.webp');
             }
 
             $address = [
                 'en' => '18/F, Bir Uttam Qazi Nuruzzaman Sarak, West Panthapath, Dhaka 1205',
                 'bn' => '১৮/এফ, বীর উত্তম কাজী নুরুজ্জামান সড়ক, পশ্চিম পান্থপথ, ঢাকা ১২০৫',
             ];
-            $phone = '+8801970995150';
+            $phone = '10616';
             $map = 'https://www.google.com/maps/search/?api=1&query=Square+Hospitals+Ltd+West+Panthapath+Dhaka';
             $notice = [
                 'en' => 'Please call the chamber to confirm your appointment and visiting hours before you travel.',
@@ -74,7 +78,7 @@ class MiltonSeeder extends Seeder
                 'seo_description' => $profile->introduction,
                 'address' => $address,
                 'phone' => $phone,
-                'whatsapp' => $phone,
+                'whatsapp' => '+8801970995150',
                 'email' => 'dristaqueahmedmilton@gmail.com',
                 'map_url' => $map,
                 'facebook_url' => 'https://www.facebook.com/DrIstaqueAhmedMilton',
@@ -86,12 +90,12 @@ class MiltonSeeder extends Seeder
             ]);
 
             if ($settings->wasRecentlyCreated && ! HomeSlide::query()->exists()) {
-                $this->storePortrait(self::SLIDE);
+                $this->storeImage(self::SLIDE, 'dr-milton-home-banner.webp');
                 HomeSlide::query()->create([
-                    'title' => 'Dr. Milton portrait',
+                    'title' => 'Cardiac Centre',
                     'kind' => 'image',
                     'file_path' => self::SLIDE,
-                    'alt_text' => $profile->name,
+                    'alt_text' => ['en' => 'Cardiac Centre', 'bn' => 'কার্ডিয়াক সেন্টার'],
                     'sort_order' => 0,
                     'is_active' => true,
                 ]);
@@ -102,7 +106,7 @@ class MiltonSeeder extends Seeder
                 'hospital_name' => ['en' => 'Square Hospitals Ltd.', 'bn' => 'স্কয়ার হসপিটালস লিমিটেড'],
                 'address' => $address,
                 'notice' => $notice,
-                'phone' => '10616',
+                'phone' => $phone,
                 'serial_phone' => $phone,
                 'map_url' => $map,
                 'is_active' => true,
@@ -119,17 +123,22 @@ class MiltonSeeder extends Seeder
                 }
             }
 
+            Category::query()->firstOrCreate(['kind' => 'article', 'slug' => 'case-studies'], [
+                'title' => ['en' => 'Case studies', 'bn' => 'কেস স্টাডি'],
+                'is_active' => true,
+            ]);
+
             $this->seedCredentials();
             $this->seedServices();
         });
     }
 
-    private function storePortrait(string $path): void
+    private function storeImage(string $path, string $filename): void
     {
         $disk = Storage::disk('local');
 
-        if ($disk->missing($path) && ! $disk->put($path, file_get_contents(__DIR__.'/dr-milton.webp'))) {
-            throw new RuntimeException('Could not store Dr. Milton’s portrait.');
+        if ($disk->missing($path) && ! $disk->put($path, file_get_contents(__DIR__.'/'.$filename))) {
+            throw new RuntimeException('Could not store Dr. Milton’s image.');
         }
     }
 

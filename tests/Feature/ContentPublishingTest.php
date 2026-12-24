@@ -97,7 +97,7 @@ test('the branch seeds Dr. Milton’s practice and preserves local edits', funct
     $profile = DoctorProfile::current();
     expect($profile->text('name', 'en'))->toBe('Dr. Istaque Ahmed Milton');
     Storage::disk('local')->assertExists($profile->image_path);
-    $this->get('/en')->assertOk()->assertSeeText('MBBS, FCPS, DA, ESRA-EDPM')->assertSee('tel:+8801970995150', false);
+    $this->get('/en')->assertOk()->assertSeeText('MBBS, FCPS, DA, ESRA-EDPM')->assertSee('tel:10616', false)->assertSee('https://wa.me/8801970995150', false);
     $this->get('/bn/chambers')->assertOk()->assertSeeText('স্কয়ার হসপিটালস লিমিটেড');
     $this->get('/en/services')->assertOk()->assertSeeText('Back, neck and joint pain');
     $this->get(route('images.show', ['path' => $profile->image_path]))->assertOk()->assertHeader('Content-Type', 'image/webp');

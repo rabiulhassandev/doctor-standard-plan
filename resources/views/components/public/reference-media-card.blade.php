@@ -1,7 +1,7 @@
-@props(['item' => null, 'sample' => null, 'reel' => false, 'group' => 'discussion'])
+@props(['item' => null, 'sample' => null, 'reel' => false, 'group' => 'discussion', 'showCategory' => false])
 @php
     $title = $item?->text('title') ?: ($sample['title'] ?? '');
-    $description = $item?->text('description') ?: ($sample['description'] ?? '');
+    $description = $showCategory && $item ? $item->category?->text('title') : ($item?->text('description') ?: ($sample['description'] ?? ''));
     $href = $item ? route('public.media', ['locale' => app()->getLocale(), 'slug' => $item->slug]) : null;
     $image = $item?->image_path
         ? route('images.show', ['path' => $item->image_path])

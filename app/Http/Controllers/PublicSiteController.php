@@ -25,14 +25,17 @@ class PublicSiteController extends Controller
     public function home(Request $request): View
     {
         $locale = app()->getLocale();
+        $articles = Article::publishedIn($locale)->orderByDesc('published_at')->orderByDesc('id');
+        $caseCategory = Category::query()->where('kind', 'article')->where('slug', 'case-studies')->where('is_active', true)->first();
 
         return $this->page($request, 'home', [
             'managedSlides' => HomeSlide::query()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(),
-            'articles' => Article::publishedIn($locale)->with('category')->orderByDesc('featured')->orderByDesc('published_at')->limit(4)->get(),
-            'media' => MediaItem::publishedIn($locale)->where('kind', 'video')->orderByDesc('featured')->ordered()->limit(3)->get(),
+            'articles' => (clone $articles)->when($caseCategory, fn ($query) => $query->where(fn ($query) => $query->whereNull('category_id')->orWhere('category_id', '!=', $caseCategory->id)))->limit(3)->get(),
+            'caseCategory' => $caseCategory,
+            'caseStudies' => $caseCategory ? $articles->where('category_id', $caseCategory->id)->limit(2)->get() : collect(),
+            'media' => MediaItem::publishedIn($locale)->with('category')->where('kind', 'video')->orderByDesc('featured')->ordered()->limit(4)->get(),
             'reels' => MediaItem::publishedIn($locale)->where('kind', 'reel')->orderByDesc('featured')->ordered()->limit(5)->get(),
             'videoCategories' => Category::where('is_active', true)->where('kind', 'media')->orderBy('sort_order')->orderBy('id')->limit(3)->get(),
-            'testimonials' => Testimonial::publishedIn($locale)->whereNotNull('consent_at')->orderByDesc('featured')->ordered()->limit(3)->get(),
             'gallery' => GalleryItem::publishedIn($locale)->whereNotNull('image_path')->orderByDesc('featured')->ordered()->limit(4)->get(),
         ]);
     }

@@ -38,53 +38,53 @@
     <button type="button" hidden class="reference-notice-interaction" data-notice-toggle aria-label="{{ __('site.ref.pause_notice') }}" data-pause-label="{{ __('site.ref.pause_notice') }}" data-resume-label="{{ __('site.ref.resume_notice') }}"></button>
 </div>
 
-<h1 class="sr-only">{{ $profile->text('name') ?: __('site.doctor_name') }}</h1>
 @if($slides->isNotEmpty() || !$settings->home_slider_managed)
     @include('public.partials.home-carousel', ['slides' => $slides])
 @endif
 
 <div class="reference-content">
     <nav class="reference-shortcuts" aria-label="{{ __('site.ref.quick_links') }}">
-        <x-public.shortcut :label="__('site.ref.about')" :description="__('site.ref.about_summary')" icon="person" :href="$homeRoute('about')" />
-        <x-public.shortcut :label="__('site.ref.services')" :description="__('site.ref.services_summary')" icon="stethoscope" tone="cream" :href="$homeRoute('services')" />
-        <x-public.shortcut :label="__('site.ref.chamber')" :description="__('site.ref.chamber_summary')" icon="hospital" tone="blue" :href="$homeRoute('chambers')" />
-        <x-public.shortcut :label="__('site.ref.appointment_guidance')" :description="__('site.ref.serial_summary')" icon="calendar" tone="rose" :href="$homeRoute('appointment')" />
+        <x-public.shortcut :label="__('site.ref.about')" :description="null" icon="person" :href="$homeRoute('about')" />
+        <x-public.shortcut :label="__('site.ref.services')" :description="null" icon="stethoscope" tone="cream" :href="$homeRoute('services')" />
+        <x-public.shortcut :label="__('site.ref.chamber')" :description="null" icon="hospital" tone="blue" :href="$homeRoute('chambers')" />
+        <x-public.shortcut :label="__('site.ref.appointment_guidance')" :description="null" icon="calendar" tone="rose" :href="$homeRoute('appointment')" />
     </nav>
     <nav class="reference-shortcuts reference-contact-shortcuts" aria-label="{{ __('site.get_in_touch') }}">
         @if($settings->whatsapp || $hasDemoPhotos)
-            <x-public.shortcut label="WhatsApp" :description="$settings->whatsapp ? __('site.ref.whatsapp_summary') : __('site.ref.demo_link')" icon="whatsapp" tone="whatsapp" :href="$settings->whatsapp ? 'https://wa.me/'.preg_replace('/\D/', '', $settings->whatsapp) : null" :external="(bool) $settings->whatsapp" />
+            <x-public.shortcut :label="__('site.ref.whatsapp_summary')" :description="null" icon="whatsapp" tone="whatsapp" :href="$settings->whatsapp ? 'https://wa.me/'.preg_replace('/\D/', '', $settings->whatsapp) : null" :external="(bool) $settings->whatsapp" />
         @endif
         @if($settings->facebook_url || $hasDemoPhotos)
-            <x-public.shortcut label="Facebook" :description="$settings->facebook_url ? __('site.ref.facebook_summary') : __('site.ref.demo_link')" icon="facebook" tone="facebook" :href="$settings->facebook_url" :external="(bool) $settings->facebook_url" />
+            <x-public.shortcut :label="__('site.ref.facebook_summary')" :description="null" icon="facebook" tone="facebook" :href="$settings->facebook_url" :external="(bool) $settings->facebook_url" />
         @endif
         @if($settings->youtube_url || $hasDemoPhotos)
-            <x-public.shortcut label="YouTube" :description="$settings->youtube_url ? __('site.ref.youtube_summary') : __('site.ref.demo_link')" icon="youtube" tone="youtube" :href="$settings->youtube_url" :external="(bool) $settings->youtube_url" />
+            <x-public.shortcut :label="__('site.ref.youtube_summary')" :description="null" icon="youtube" tone="youtube" :href="$settings->youtube_url" :external="(bool) $settings->youtube_url" />
         @endif
-        <x-public.shortcut :label="__('site.ref.location')" :description="__('site.ref.location_summary')" icon="pin" tone="map" :href="$mapUrl ?: $homeRoute('chambers')" :external="(bool) $mapUrl" />
+        <x-public.shortcut :label="__('site.ref.location')" :description="null" icon="pin" tone="map" :href="$mapUrl ?: $homeRoute('chambers')" :external="(bool) $mapUrl" />
     </nav>
 
     @include('public.partials.doctor-visiting-card', ['profile' => $profile, 'settings' => $settings, 'chambers' => $chambers, 'locale' => $locale])
 
-    <section class="reference-media-section">
-        <div class="reference-section-heading"><h2><x-public.icon name="play" />{{ __('site.ref.video_heading') }}</h2><a href="{{ $homeRoute('videos') }}">{{ __('site.all_videos') }} <span aria-hidden="true">→</span></a></div>
-        <nav class="reference-pills" aria-label="{{ __('site.category') }}">
-            <a aria-current="page" href="{{ $homeRoute('videos') }}">{{ __('site.all_videos') }}</a>
-            @if($hasDemoPhotos && $media->isEmpty())
-                <a href="{{ $homeRoute('videos') }}#doctor-discussions">{{ __('site.ref.discussions') }}</a>
-                <a href="{{ $homeRoute('videos') }}#patient-stories">{{ __('site.ref.patient_stories') }}</a>
-            @else
-                @foreach($videoCategories->take(2) as $category)
-                    <a href="{{ $homeRoute('videos', ['category' => $category->slug]) }}">{{ $category->text('title') }}</a>
-                @endforeach
-            @endif
-            <a href="{{ $homeRoute('reels') }}">{{ __('site.ref.reels') }}</a>
-        </nav>
-        <div class="reference-video-grid">
+    <section class="home-media-section" aria-labelledby="home-videos">
+        <div class="reference-section-heading home-section-heading">
+            <h2 id="home-videos">{{ __('site.ref.video_heading') }}</h2>
+            <a href="{{ $homeRoute('videos') }}">{{ __('site.all_videos') }} <span aria-hidden="true">→</span></a>
+            <nav class="reference-pills" aria-label="{{ __('site.category') }}">
+                @if($hasDemoPhotos && $media->isEmpty())
+                    <a href="{{ $homeRoute('videos') }}#doctor-discussions">{{ __('site.ref.discussions') }}</a>
+                    <a href="{{ $homeRoute('videos') }}#patient-stories">{{ __('site.ref.patient_stories') }}</a>
+                @else
+                    @foreach($videoCategories->take(2) as $category)
+                        <a href="{{ $homeRoute('videos', ['category' => $category->slug]) }}">{{ $category->text('title') }}</a>
+                    @endforeach
+                @endif
+            </nav>
+        </div>
+        <div class="reference-video-grid home-video-row" tabindex="0" role="region" aria-labelledby="home-videos">
             @forelse($media as $item)
-                <x-public.reference-media-card :item="$item" />
+                <x-public.reference-media-card :item="$item" show-category />
             @empty
                 @if($hasDemoPhotos)
-                    @foreach(array_slice(__('site.ref.discussion_samples'), 0, 3) as $sample)<x-public.reference-media-card :sample="$sample" />@endforeach
+                    @foreach(__('site.ref.discussion_samples') as $sample)<x-public.reference-media-card :sample="$sample" />@endforeach
                 @else
                     <p class="reference-empty">{{ __('site.no_results') }}</p>
                 @endif
@@ -92,9 +92,9 @@
         </div>
     </section>
 
-    <section class="reference-media-section">
-        <div class="reference-section-heading"><h2><x-public.icon name="reel" />{{ __('site.ref.reels') }}</h2><a href="{{ $homeRoute('reels') }}">{{ __('site.ref.view_all') }} <span aria-hidden="true">→</span></a></div>
-        <div class="reference-reel-grid">
+    <section class="home-media-section home-reels-section" aria-labelledby="home-reels">
+        <div class="reference-section-heading home-section-heading"><h2 id="home-reels">{{ __('site.ref.home_reels') }}</h2><a href="{{ $homeRoute('reels') }}">{{ __('site.ref.view_all') }} <span aria-hidden="true">→</span></a></div>
+        <div class="reference-reel-grid home-reel-row" tabindex="0" role="region" aria-labelledby="home-reels">
             @forelse($reels as $item)
                 <x-public.reference-media-card :item="$item" reel />
             @empty
@@ -107,23 +107,57 @@
         </div>
     </section>
 
-    @if($articles->isNotEmpty() || $testimonials->isNotEmpty() || $gallery->isNotEmpty())
-        <details class="reference-more">
-            <summary>{{ __('site.ref.more') }}</summary>
-            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach($articles as $item)<x-public.article-card :item="$item" />@endforeach
-                @foreach($testimonials as $testimonial)
-                    <figure class="testimonial"><blockquote>{{ $testimonial->text('body') ?: $testimonial->text('description') }}</blockquote><figcaption>{{ $testimonial->patient_name }}</figcaption></figure>
-                @endforeach
-                @foreach($gallery as $item)
-                    <a href="{{ $homeRoute('gallery', ['category' => $item->category]) }}" class="overflow-hidden rounded-xl">
-                        <img class="aspect-[4/3] w-full object-cover" src="{{ route('images.show', ['path' => $item->image_path]) }}" alt="{{ $item->text('alt_text') ?: $item->text('title') }}" loading="lazy" width="400" height="300">
+    <section class="home-media-section" aria-labelledby="home-articles">
+        <div class="reference-section-heading home-section-heading"><h2 id="home-articles"><x-public.icon name="book" />{{ __('site.ref.recent_articles') }}</h2><a href="{{ $homeRoute('articles') }}">{{ __('site.ref.view_all') }} <span aria-hidden="true">→</span></a></div>
+        <div class="home-article-grid grid gap-3 md:grid-cols-3">
+            @forelse($articles as $item)
+                @php($articleUrl = $homeRoute('article', ['slug' => $item->slug]))
+                <article class="home-article-card">
+                    <a class="home-article-art" href="{{ $articleUrl }}" tabindex="-1" aria-hidden="true">
+                        @if($item->image_path)<img src="{{ route('images.show', ['path' => $item->image_path]) }}" alt="" width="640" height="300" loading="lazy">
+                        @else<x-public.icon name="book" />@endif
                     </a>
-                @endforeach
-            </div>
-        </details>
-    @endif
+                    <div class="home-article-copy">
+                        <h3><a href="{{ $articleUrl }}">{{ $item->text('title') }}</a></h3>
+                        @if($item->text('description'))<p>{{ $item->text('description') }}</p>@endif
+                        <div class="home-article-meta">
+                            <a href="{{ $articleUrl }}" aria-label="{{ __('site.read_article') }}: {{ $item->text('title') }}">{{ __('site.read_article') }} <span aria-hidden="true">→</span></a>
+                            @if($item->published_at)<time datetime="{{ $item->published_at->toDateString() }}">{{ $item->published_at->locale($locale)->translatedFormat('j F Y') }}</time>@endif
+                        </div>
+                    </div>
+                </article>
+            @empty
+                <p class="reference-empty">{{ __('site.no_results') }}</p>
+            @endforelse
+        </div>
+    </section>
+
+    <section class="home-media-section" aria-labelledby="home-cases">
+        <div class="reference-section-heading home-section-heading">
+            <h2 id="home-cases"><x-public.icon name="cross" />{{ __('site.ref.case_studies') }}</h2>
+            @if($caseCategory && $caseStudies->isNotEmpty())<a href="{{ $homeRoute('articles', ['category' => $caseCategory->slug]) }}">{{ __('site.ref.view_all') }} <span aria-hidden="true">→</span></a>@endif
+        </div>
+        <div class="home-case-row grid gap-3 md:grid-cols-2" tabindex="0" role="region" aria-labelledby="home-cases">
+            @forelse($caseStudies as $item)
+                <article class="home-case-card">
+                    <h3><a href="{{ $homeRoute('article', ['slug' => $item->slug]) }}">{{ $item->text('title') }}</a></h3>
+                    @php($caseSummary = preg_split('/\R/', $item->text('description'), -1, PREG_SPLIT_NO_EMPTY))
+                    @if(count($caseSummary) === 3)
+                        <dl>
+                            @foreach(['problem', 'treatment', 'outcome'] as $index => $field)
+                                <dt>{{ __('site.ref.case_'.$field) }}</dt><dd>{{ $caseSummary[$index] }}</dd>
+                            @endforeach
+                        </dl>
+                    @else
+                        <p>{{ $item->text('description') }}</p>
+                    @endif
+                </article>
+            @empty
+                <p class="reference-empty">{{ __('site.ref.no_cases') }}</p>
+            @endforelse
+        </div>
+        <p class="home-case-note">{{ __('site.ref.case_studies_note') }}</p>
+    </section>
 </div>
-<x-public.cta :whatsapp="$settings->whatsapp" />
 @endsection
 

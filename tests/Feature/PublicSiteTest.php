@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Article;
+use App\Models\Category;
 use App\Models\Chamber;
 use App\Models\DoctorProfile;
 use App\Models\Service;
@@ -128,7 +129,7 @@ test('a configured default language is used for first visits', function () {
     $this->withCookie('preferred_locale', 'bn')->get('/')->assertRedirect('/bn');
 });
 test('public page renders in both languages', function (string $locale, string $page) {
-    $this->get('/'.$locale.$page)->assertOk()->assertSee('lang="'.$locale.'"', false)->assertSee('data-public-theme="dark"', false)->assertSee('data-theme-toggle', false);
+    $this->get('/'.$locale.$page)->assertOk()->assertSee('lang="'.$locale.'"', false)->assertSee('data-public-theme="'.($page === '' ? 'light' : 'dark').'"', false)->assertSee('data-theme-toggle', false);
 })->with(['en', 'bn'])->with(['', '/about', '/services', '/chambers', '/health', '/articles', '/videos', '/reels', '/gallery', '/contact', '/appointment', '/privacy']);
 test('only published translations have public detail pages and sitemap entries', function () {
     $article = Article::factory()->published()->create();
@@ -139,14 +140,29 @@ test('only published translations have public detail pages and sitemap entries',
     $this->get('/en/articles/'.$draft->slug)->assertNotFound();
     $this->get('/sitemap.xml')->assertOk()->assertSee('/en/articles/'.$article->slug, false)->assertDontSee('/bn/articles/'.$article->slug, false)->assertDontSee($draft->slug);
 });
-test('the home and health pages render four published article cards', function (string $page) {
+test('the home and health pages display their respective published article limits', function (string $page) {
     Article::factory()->published()->count(5)->create();
     Article::factory()->create();
 
     $response = $this->get($page)->assertOk();
 
-    expect(substr_count($response->getContent(), 'class="article-card"'))->toBe(4);
+    $isHome = ! str_ends_with($page, '/health');
+    $card = $isHome ? 'home-article-card' : 'article-card';
+    expect(substr_count($response->getContent(), 'class="'.$card.'"'))->toBe($isHome ? 3 : 4);
 })->with(['/en', '/bn', '/en/health', '/bn/health']);
+
+test('the homepage separates published case studies from recent articles', function () {
+    $category = Category::factory()->create(['kind' => 'article', 'slug' => 'case-studies', 'is_active' => true]);
+    $case = Article::factory()->published()->for($category)->create();
+    $case->translations()->where('locale', 'en')->update(['title' => 'Case summary', 'description' => "First concern\nCare plan\nFollow-up"]);
+    $case->translations()->where('locale', 'bn')->update(['status' => 'draft']);
+    Article::factory()->published()->create();
+
+    $this->get('/en')->assertOk()
+        ->assertSeeInOrder(['home-article-card', 'Example Article', 'home-case-card', 'Case summary', 'Problem', 'First concern', 'Treatment', 'Care plan', 'Outcome', 'Follow-up'])
+        ->assertSee('href="#home-doctor-title"', false);
+    $this->get('/bn')->assertOk()->assertDontSee('home-case-card')->assertSeeText(__('site.ref.no_cases', [], 'bn'));
+});
 
 test('article text is escaped and missing alternates are not advertised', function () {
     $article = Article::factory()->published()->create();
